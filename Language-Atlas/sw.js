@@ -1,5 +1,5 @@
 // Language Atlas : garde les cours sur l'appareil pour les ouvrir sans réseau. Fichier produit par construire-atlas.mjs.
-const VERSION = "5fed24e14008";
+const VERSION = "82a565e72c68";
 const CACHE = 'atlas-' + VERSION, POLICES = 'polices-atlas';
 const FICHIERS = ["./","index.html","Anglais/Vocabulaire-EN.html","Anglais/Grammaire-EN.html","Anglais/Conjugaison-EN.html","Francais/Vocabulaire-FR.html","Francais/Grammaire-FR.html","Francais/Conjugaison-FR.html","manifest.webmanifest","icones/icone-180.png","icones/icone-192.png","icones/icone-512.png"];
 const bon = r => r && r.ok && r.type === 'basic' && !r.redirected;

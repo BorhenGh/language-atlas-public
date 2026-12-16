@@ -482,6 +482,20 @@ a.brand:focus-visible{outline:none;box-shadow:var(--ring)}
   .pile td.ar{white-space:normal!important}
 }
 
+/* Traductions masquées (bouton A ع de l'en-tête) ------------------------------ */
+.trad-btn{width:auto;min-width:40px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:var(--fs-s);font-weight:600}
+.trad-ic{position:relative;display:inline-flex;align-items:center;gap:2px;font:700 15px/1 var(--font-ui)}
+.trad-ic [lang="ar"]{font:700 17px/1 var(--font-ar)}
+.trad-btn .lbl{display:none}
+.trad-btn[aria-pressed="false"]{background:var(--select);border-color:var(--primary);color:var(--primary)}
+.trad-btn[aria-pressed="false"] .trad-ic::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:2px;margin-top:-1px;background:currentColor;border-radius:2px;transform:rotate(-35deg)}
+@media (min-width:900px){.trad-btn .lbl{display:inline}}
+.sans-trad .card .tr{display:none}
+.sans-trad .trad:not(.vu){filter:blur(6px);cursor:pointer;user-select:none;-webkit-user-select:none;background:var(--surface-2);border-radius:6px}
+.sans-trad .trad:not(.vu):hover{filter:blur(4.5px)}
+.sans-trad .trad:not(.vu):focus-visible{outline:none;box-shadow:var(--ring);filter:blur(3px)}
+.trad-note{font-size:var(--fs-s);color:var(--primary);margin-bottom:12px}
+
 </style>
 </head>
 <body>
@@ -493,6 +507,7 @@ a.brand:focus-visible{outline:none;box-shadow:var(--ring)}
     <div class="hdr-space"></div>
     <div class="hdr-progress" id="hdr-progress"></div>
     <button class="icon-btn" id="btn-audio" data-act="audio" aria-expanded="false" aria-controls="pop-audio" aria-label="Paramètres audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <button class="icon-btn trad-btn" id="btn-trad" data-act="trad" aria-pressed="true" aria-label="Traductions" title="Traductions visibles : appuie pour les masquer"><span class="trad-ic" aria-hidden="true"><span>A</span><span lang="ar">ع</span></span><span class="lbl">Traductions</span></button>
     <button class="icon-btn" id="btn-theme" data-act="dark" aria-label="Passer en thème sombre"></button>
   </div>
   <div class="module-bar">
@@ -521,7 +536,7 @@ a.brand:focus-visible{outline:none;box-shadow:var(--ring)}
 </div>
 <footer class="foot">
   <h2>Comment travailler</h2>
-  <p>Une partie par séance : choisis-la dans la colonne de gauche (sur tablette et téléphone : dans la rangée du haut), lis la règle, écoute les exemples soulignés, puis coche « J'ai compris ». Les flèches ← et → du clavier passent d'une partie à l'autre. Les exercices à trous se corrigent tout de suite, avec un tableau de correction. « Mes leçons » reprend la grammaire des leçons, avec son quiz. La recherche, en haut, trouve une règle ou un exemple, aussi en arabe. Le bouton des réglages, en haut à droite, choisit la voix et sa vitesse.</p>
+  <p>Une partie par séance : choisis-la dans la colonne de gauche (sur tablette et téléphone : dans la rangée du haut), lis la règle, écoute les exemples soulignés, puis coche « J'ai compris ». Les flèches ← et → du clavier passent d'une partie à l'autre. Les exercices à trous se corrigent tout de suite, avec un tableau de correction. « Mes leçons » reprend la grammaire des leçons, avec son quiz. Le bouton « A ع », en haut, masque les traductions (l'autre langue et l'arabe) sur toutes les pages : touche un texte flou pour le voir. La recherche, en haut, trouve une règle ou un exemple, aussi en arabe. Le bouton des réglages, en haut à droite, choisit la voix et sa vitesse.</p>
   <p>Le son utilise une voix anglaise de ton navigateur (Sonia dans Edge). Les parties cochées restent sur cet appareil.</p>
   <p>Les liens vers les autres pages marchent quand les fichiers gardent leur rangement : dossiers Anglais et Francais côte à côte.</p>
   <p id="nosound" hidden><b>Le son ne marche pas dans ce navigateur</b> : ouvre la page dans Edge ou Chrome.</p>
@@ -578,7 +593,7 @@ const text = (html, ar) => { const d = document.createElement('div'); d.innerHTM
 
 /* ---------- Stockage local ----------
    Pages réelles : mêmes clés que les anciennes pages (vocab-connus-, vocab-melange-, vocab-voix-, cours-compris-),
-   donc la progression déjà faite est reprise. Clés nouvelles : atlas-etat (thème), atlas-vitesse (vitesse de la voix).
+   donc la progression déjà faite est reprise. Clés nouvelles : atlas-etat (thème), atlas-vitesse (vitesse de la voix), atlas-traductions (masquees ou visibles, pour les 6 pages).
    Prototype : préfixe à part, il ne touche pas la progression des vraies pages. */
 const Store = {
   p: MULTI ? '' : 'atlas-proto:', ok: true,
@@ -594,7 +609,7 @@ const state = {
   lang: MULTI ? DATA.page.lang : CONFIG.langs[saved.lang] ? saved.lang : 'en',
   module: MULTI ? DATA.page.module : CONFIG.modules[saved.module] ? saved.module : 'vocabulaire',
   theme: saved.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
-  vocab: { th: null, i: 0, mode: 'learn', hide: false, shown: '' },
+  vocab: { th: null, i: 0, mode: 'learn', hide: Store.raw('atlas-traductions') === 'masquees', shown: '' },
   cours: { vue: 'accueil' },
   search: '', sheet: false, open: {},
 };
@@ -646,8 +661,17 @@ const ProgressBar = (n, total, ok) => `<div class="bar${ok ? ' ok' : ''}" role="
 const Callout = (kind, title, html) => `<div class="callout ${kind}"><b class="t">${esc(title)}</b>${html}</div>`;
 const ExampleBlock = (main, tr, ar, hlHtml) => `<div class="example">${AudioButton(main, { label: 'Écouter la phrase' }) || '<span></span>'}<div><p class="main">${hlHtml || esc(main)}</p>${tr ? `<p class="tr">${esc(tr)}</p>` : ''}${ar ? `<p class="tr-ar" lang="ar" dir="rtl">${esc(ar)}</p>` : ''}</div></div>`;
 const TranslationBlock = (otherLabel, other, ar) => `<div class="translations"><div><span class="eyebrow">En ${esc(otherLabel)}</span><p class="val">${esc(other)}</p></div><div><span class="eyebrow">بالعربية</span><p class="val ar" lang="ar" dir="rtl">${esc(ar)}</p></div></div>`;
-const Masked = (id, html) => state.vocab.hide && state.vocab.shown !== id
-  ? `<div class="masque">${html}<button class="reveal" data-act="reveal" data-id="${esc(id)}">Afficher la réponse</button></div>` : html;
+// Traductions masquées (bouton A ع de l'en-tête, gardé pour les 6 pages) : seul le mot reste ;
+// « Afficher la traduction » montre d'un coup l'autre langue, l'arabe, la famille et la traduction de l'exemple.
+const Masked = (id, html) => state.vocab.hide && state.vocab.shown !== id.replace(/:(fam|sens)$/, '')
+  ? `<div class="masque">${html}<button class="reveal" data-act="reveal" data-id="${esc(id)}">Afficher la traduction</button></div>` : html;
+const setHide = v => { state.vocab.hide = v; state.vocab.shown = ''; Store.setRaw('atlas-traductions', v ? 'masquees' : 'visibles'); render(); };
+// Cours : un texte flou se montre d'un appui (toute la ligne du tableau : autre langue et arabe ensemble)
+const revealTrad = e => {
+  const x = e.target.closest && e.target.closest('.sans-trad .trad:not(.vu)'); if (!x) return false;
+  const tr = x.closest('tr'); (tr ? [...tr.querySelectorAll('.trad')] : [x]).forEach(y => { y.classList.add('vu'); ['role', 'title', 'tabindex'].forEach(a => y.removeAttribute(a)); });
+  e.preventDefault(); e.stopPropagation(); return true;
+};
 
 /* ---------- Vocabulaire : données ---------- */
 const VD = () => DATA.vocab[state.lang];
@@ -761,6 +785,16 @@ const ExerciseRenderer = {
       const net = c => c.textContent.replace(/\s+/g, ' ').trim(), tetes = [...rows[0].cells].map(net), corps = rows.slice(1).filter(r => r.cells.length === n);
       if (!corps.length || n * corps.reduce((a, r) => a + [...r.cells].reduce((b, c) => b + net(c).length, 0), 0) / (corps.length * n) < 70) return;
       tb.classList.add('pile'); rows[0].classList.add('pile-t'); corps.forEach(r => [...r.cells].forEach((c, j) => { if (j && tetes[j]) c.dataset.l = tetes[j]; })); });
+    // Traductions : colonnes dans l'autre langue ou en arabe, et textes arabes. Le contenu passe dans un <span class="trad">
+    // (le nom de colonne des tableaux en cartes reste lisible) ; flou quand l'élève masque les traductions.
+    const autre = state.lang === 'en' ? /^(en )?français\b/i : /^(en )?(english|anglais)\b/i;
+    root.querySelectorAll('table').forEach(tb => { const rows = [...tb.rows]; if (!rows.length || !rows[0].querySelector('th')) return; const n = rows[0].cells.length;
+      const js = [...rows[0].cells].map((c, j) => c.classList.contains('ar') || autre.test(c.textContent.replace(/\s+/g, ' ').trim()) ? j : -1).filter(j => j >= 0); if (!js.length) return;
+      rows.slice(1).forEach(r => { if (r.cells.length !== n) return; js.forEach(j => { const c = r.cells[j]; if (c.tagName === 'TD') c.classList.add('trad-td'); }); }); });
+    root.querySelectorAll('td.ar').forEach(c => c.classList.add('trad-td'));
+    root.querySelectorAll('td.trad-td').forEach(c => { if (c.querySelector('input') || !c.textContent.trim()) return; const s = document.createElement('span'); s.className = 'trad'; s.append(...c.childNodes); c.append(s); });
+    root.querySelectorAll('.ar:not(td):not(th)').forEach(x => { if (!x.closest('.trad') && !x.querySelector('input')) x.classList.add('trad'); });
+    if (state.vocab.hide) root.querySelectorAll('.trad').forEach(x => { x.tabIndex = 0; x.setAttribute('role', 'button'); x.title = 'Afficher la traduction'; });
     if (!Voice.can) return;
     const clone = c => { const x = c.cloneNode(true); x.querySelectorAll('.ar,button,.sol').forEach(e => e.remove()); return x.textContent.replace(/\s+/g, ' ').trim(); };
     root.querySelectorAll('table').forEach(tb => { const rows = [...tb.rows]; if (!rows.length || !rows[0].querySelector('th')) return; const n = rows[0].cells.length;
@@ -920,7 +954,7 @@ function DetailPanel() {
     <label class="switch"><input type="checkbox" data-act="hide"${state.vocab.hide ? ' checked' : ''}> Masquer les traductions (révision)</label>
     ${e.k === 'f' ? `<div class="d-sec"><span class="eyebrow">La famille</span>${Masked(k + ':fam', FamilyBlock(e))}</div>` : ''}
     <div class="d-sec">${Masked(k, TranslationBlock(CONFIG.langs[OTHER()].name, ow(e), e.ar))}</div>
-    ${e.d ? `<div class="d-sec"><span class="eyebrow">${e.k === 's' ? 'Le son' : 'Le sens'}</span><p class="d-def">${esc(e.d)}</p></div>` : ''}
+    ${e.d ? `<div class="d-sec"><span class="eyebrow">${e.k === 's' ? 'Le son' : 'Le sens'}</span>${en || e.k === 's' ? `<p class="d-def">${esc(e.d)}</p>` : Masked(k + ':sens', `<p class="d-def">${esc(e.d)}</p>`)}</div>` : ''}
     ${en && e.f ? `<div class="d-sec"><span class="eyebrow">Conjugaison : base · passé · participe</span><p class="forms">${esc(e.f)}</p></div>` : ''}
     ${en && e.r ? `<div class="d-sec"><span class="eyebrow">La même famille</span><p class="d-def">${esc(e.r)}</p></div>` : ''}
     ${ex ? `<div class="d-sec"><span class="eyebrow">${e.k === 'q' ? 'Dialogue' : 'Exemple'}</span>${ExampleBlock(ex, state.vocab.hide && state.vocab.shown !== k ? '' : tr, state.vocab.hide && state.vocab.shown !== k ? '' : e.xa, e.k === 'f' ? hlFam(ex, e) : hl(ex, w))}</div>` : ''}
@@ -949,6 +983,7 @@ function CourseMain() {
   return `<article class="reader"><header class="lesson-head"><div class="d-art"><span class="emoji">${s.emoji}</span></div><div><span class="eyebrow">Partie ${s.n} sur ${cTotal(c)}</span><h1>${s.titre}</h1></div></header>
     ${Timeline((FRISES[state.lang + '-' + state.module] || {})[s.n])}
     ${Voice.can ? `<p class="muted" style="font-size:var(--fs-s);margin-bottom:12px">Touche un exemple souligné ou ${I.spk.replace('<svg', '<svg style="width:15px;height:15px;vertical-align:-2px"')} pour l’écouter.</p>` : ''}
+    ${state.vocab.hide ? '<p class="trad-note">Traductions masquées : touche un texte flou pour le voir. Le bouton A ع, en haut, les remet toutes.</p>' : ''}
     <div class="lesson" id="lesson"></div>
     <nav class="lesson-nav">${prev ? `<button class="btn" data-act="vue" data-id="${prev.id}">← Partie ${prev.n}</button>` : '<button class="btn" data-act="vue" data-id="accueil">← L’essentiel</button>'}<button class="btn toggle" data-act="compris" data-id="${s.id}" aria-pressed="${ok}">${ok ? 'J’ai compris ✓' : 'J’ai compris'}</button>${next ? `<button class="btn primary" data-act="vue" data-id="${next.id}">Partie ${next.n} →</button>` : `<button class="btn primary" data-act="vue" data-id="${c.G ? 'lecons' : 'retenir'}">La suite →</button>`}</nav></article>`;
 }
@@ -972,6 +1007,8 @@ function SearchResultsCourse() {
 function render() {
   document.documentElement.dataset.theme = state.theme;
   document.documentElement.lang = state.lang;
+  document.documentElement.classList.toggle('sans-trad', state.vocab.hide);
+  const bt = $('#btn-trad'); if (bt) { bt.setAttribute('aria-pressed', String(!state.vocab.hide)); bt.title = state.vocab.hide ? 'Traductions masquées : appuie pour les afficher' : 'Traductions visibles : appuie pour les masquer'; }
   $('#btn-theme').innerHTML = state.theme === 'dark' ? I.sun : I.moon;
   $('#btn-theme').setAttribute('aria-label', state.theme === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre');
   $('#lang').innerHTML = LanguageSwitcher();
@@ -1025,6 +1062,7 @@ const ACTIONS = {
     state.vocab.th = vThemes().some(t => t.id === th) ? th : null; state.vocab.i = 0; state.cours.vue = 'accueil'; AudioSettings.fill(); render(); },
   module(b, e) { e.preventDefault(); if (b.dataset.m === state.module) return; state.module = b.dataset.m; state.cours.vue = 'accueil'; quiz = null; state.search = ''; $('#search').value = ''; render(); scrollTop(); },
   dark() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; render(); },
+  trad() { setHide(!state.vocab.hide); },
   theme(b) { ACTIONS.theme_(b.dataset.id); },
   audio() { AudioSettings.open(); },
   'toggle-col'(b) { const id = b.dataset.id, now = b.getAttribute('aria-expanded') === 'true'; state.open[id] = !now; render(); },
@@ -1035,7 +1073,7 @@ const ACTIONS = {
   know() { const t = curTheme(), k = vkey(t, t.w[state.vocab.i]); if (known().has(k)) known().delete(k); else known().add(k); saveKnown(); render(); },
   prev() { const t = curTheme(); state.vocab.i = (state.vocab.i - 1 + t.w.length) % t.w.length; state.vocab.shown = ''; render(); },
   next() { const t = curTheme(); state.vocab.i = (state.vocab.i + 1) % t.w.length; state.vocab.shown = ''; render(); },
-  reveal(b) { state.vocab.shown = b.dataset.id.replace(/:fam$/, ''); render(); },
+  reveal(b) { state.vocab.shown = b.dataset.id.replace(/:(fam|sens)$/, ''); render(); },
   'close-sheet'() { state.sheet = false; render(); },
   say(b) { Voice.speak(b.dataset.t, !!b.dataset.slow); if (b.classList.contains('dit')) { $$('.dit.joue').forEach(x => x.classList.remove('joue')); b.classList.add('joue'); } },
   opt(b) { QuizEngine.answer(+b.dataset.o); },
@@ -1063,6 +1101,7 @@ const ACTIONS = {
   'test-voice'() { Voice.speak(state.lang === 'en' ? 'Hello! This is my English voice.' : 'Bonjour ! Voici ma voix française.'); },
   'close-pop'() { AudioSettings.close(); },
 };
+document.addEventListener('click', revealTrad, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!$('#pop-audio').hidden && !e.target.closest('#pop-audio,#btn-audio')) AudioSettings.close();
@@ -1073,7 +1112,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const x = e.target;
-  if (x.dataset.act === 'hide') { state.vocab.hide = x.checked; state.vocab.shown = ''; render(); }
+  if (x.dataset.act === 'hide') setHide(x.checked);
   if (x.id === 'voice') { Store.setRaw('vocab-voix-' + state.lang, x.value); ACTIONS['test-voice'](); }
 });
 document.addEventListener('input', e => {
@@ -1086,6 +1125,7 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (!$('#pop-audio').hidden) AudioSettings.close(); else if (state.sheet) { state.sheet = false; render(); } return; }
   const t = e.target;
+  if ((e.key === 'Enter' || e.key === ' ') && revealTrad(e)) return;
   if (t.matches && t.matches('input.trou') && e.key === 'Enter') { e.preventDefault(); const all = $$(`input.trou[data-b="${t.dataset.b}"]`), i = all.indexOf(t); if (i < all.length - 1) all[i + 1].focus(); else ExerciseRenderer.check(+t.dataset.b); return; }
   if (t.matches && t.matches('i.dit') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ACTIONS.say(t); return; }
   if (t.closest && t.closest('input,select,textarea')) return;
