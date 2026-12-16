@@ -1,0 +1,116 @@
+/* Style commun des cours de langues (impression A4 par Edge). */
+@page { size: A4; margin: 12mm 14mm 12mm 14mm; }
+
+:root {
+  --ink: #1f2933;
+  --muted: #52606d;
+  --line: #d9e2ec;
+  --soft: #f5f7fa;
+  --en: #1d4ed8;
+  --en-bg: #eef4ff;
+  --fr: #b42318;
+  --fr-bg: #fef3f2;
+  --ok: #157f3b;
+  --ok-bg: #effaf3;
+  --warn: #b54708;
+  --warn-bg: #fffaeb;
+  --accent: var(--en);
+  --accent-bg: var(--en-bg);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.45;
+  color: var(--ink);
+  background: #fff;
+}
+body.fr { --accent: var(--fr); --accent-bg: var(--fr-bg); }
+
+/* En-tête du jour */
+header.jour { border-bottom: 3px solid var(--accent); padding-bottom: 8px; margin-bottom: 12px; }
+.kicker { font-size: 8.5pt; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.langue {
+  display: inline-block; font-size: 8pt; font-weight: 700; letter-spacing: .1em;
+  padding: 1px 7px; border-radius: 3px; color: #fff; background: var(--accent); margin-right: 6px;
+}
+h1 { font-size: 19pt; line-height: 1.2; margin: 4px 0 6px; }
+.scores { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.score { border: 1px solid var(--line); border-radius: 5px; padding: 3px 10px; font-size: 9.5pt; background: var(--soft); }
+.score b { font-size: 11pt; }
+
+.essentiel {
+  background: var(--accent); color: #fff; border-radius: 6px;
+  padding: 8px 14px; margin: 8px 0 10px; font-size: 11pt; break-inside: avoid;
+}
+.essentiel em { color: #fff; }
+
+/* Titres */
+h2 {
+  font-size: 13.5pt; margin: 13px 0 5px; padding-bottom: 3px;
+  border-bottom: 1px solid var(--line); break-after: avoid;
+}
+h2 .num {
+  display: inline-block; min-width: 22px; height: 22px; line-height: 22px; text-align: center;
+  border-radius: 50%; background: var(--accent); color: #fff; font-size: 10pt; margin-right: 6px;
+}
+h3 { font-size: 11pt; margin: 12px 0 4px; color: var(--accent); break-after: avoid; }
+p { margin: 4px 0 6px; }
+
+/* Formules */
+.formule {
+  background: var(--accent-bg); border-left: 4px solid var(--accent); border-radius: 0 5px 5px 0;
+  padding: 5px 12px; margin: 4px 0; font-size: 10.5pt; break-inside: avoid;
+}
+.formule { break-after: avoid; }
+.formule:has(> .nom) { position: relative; padding-left: 152px; }
+.formule > .nom { position: absolute; left: 12px; top: 5px; width: 134px; font-weight: 600; color: var(--accent); }
+.bloc { display: inline-block; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; font-weight: 600; }
+
+/* Tableaux */
+table { width: 100%; border-collapse: collapse; margin: 5px 0 8px; font-size: 10pt; break-inside: avoid; }
+th { text-align: left; background: var(--soft); font-weight: 600; }
+th, td { border: 1px solid var(--line); padding: 3px 7px; vertical-align: top; }
+td.c, th.c { text-align: center; white-space: nowrap; }
+.ar { direction: rtl; unicode-bidi: isolate; text-align: right; font-family: "Segoe UI", "Arial", sans-serif; }
+td.pron { color: var(--muted); font-style: italic; white-space: nowrap; }
+td.ex { font-style: italic; color: #3e4c59; }
+
+/* Encadrés */
+.piege, .astuce, .note {
+  border-radius: 0 5px 5px 0; padding: 6px 12px; margin: 8px 0; break-inside: avoid;
+}
+.piege { background: var(--warn-bg); border-left: 4px solid var(--warn); }
+.astuce { background: var(--ok-bg); border-left: 4px solid var(--ok); }
+.note { background: var(--soft); border-left: 4px solid var(--muted); }
+.piege b.t, .astuce b.t, .note b.t { display: block; margin-bottom: 2px; }
+.piege b.t { color: var(--warn); }
+.astuce b.t { color: var(--ok); }
+
+.faux { color: var(--fr); text-decoration: line-through; }
+.juste { color: var(--ok); font-weight: 600; }
+.ok { color: var(--ok); font-weight: 700; }
+.ko { color: var(--fr); font-weight: 700; }
+.demi { color: var(--warn); font-weight: 700; }
+
+ul, ol { margin: 4px 0 8px; padding-left: 20px; }
+li { margin: 2px 0; }
+
+/* Exercices et corrigé */
+.exo { break-inside: avoid; }
+.exo li { margin: 5px 0; }
+.ligne { display: inline-block; min-width: 70px; border-bottom: 1px solid var(--muted); }
+.corrige {
+  margin-top: 12px; padding-top: 6px; border-top: 1px dashed var(--muted);
+  font-size: 9.5pt; color: var(--muted); break-inside: avoid;
+}
+.corrige b { color: var(--ink); }
+
+.saut { break-before: page; }
+footer.revoir {
+  margin-top: 10px; border: 2px solid var(--accent); border-radius: 6px; padding: 8px 14px; break-inside: avoid;
+}
+footer.revoir h2 { border: 0; margin: 0 0 4px; font-size: 12pt; }

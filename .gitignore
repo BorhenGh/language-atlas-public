@@ -1,0 +1,7 @@
+node_modules/
+.vercel/
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
+sources/vocab/drive.local.json

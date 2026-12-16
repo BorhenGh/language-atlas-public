@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/*TITRE*/</title>
+/*TETE*/
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="shell-header">
+  <div class="hdr">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">LA</span><span class="full">Language Atlas</span>/*BADGE*/</div>
+    <div class="seg" id="lang" role="radiogroup" aria-label="Langue étudiée"></div>
+    <div class="hdr-space"></div>
+    <div class="hdr-progress" id="hdr-progress"></div>
+    <button class="icon-btn" id="btn-audio" data-act="audio" aria-expanded="false" aria-controls="pop-audio" aria-label="Paramètres audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <button class="icon-btn" id="btn-theme" data-act="dark" aria-label="Passer en thème sombre"></button>
+  </div>
+  <div class="module-bar">
+    <nav class="module-nav" id="modules" aria-label="Modules"></nav>
+    <span class="file-chip" id="file-chip" title="Fichier correspondant dans la version complète"></span>
+    <div class="search" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="search" type="search" autocomplete="off" spellcheck="false" aria-label="Rechercher dans le module">
+      <button class="clear" data-act="clear-search" aria-label="Effacer la recherche" hidden>✕</button>
+    </div>
+  </div>
+  <div class="pop" id="pop-audio" role="dialog" aria-label="Paramètres audio" hidden>
+    <h2>Audio</h2>
+    <label class="field">Voix <span id="pop-lang" class="muted"></span><select id="voice"></select></label>
+    <label class="field">Vitesse <span id="rate-v" class="muted"></span><input id="rate" type="range" min="0.6" max="1.2" step="0.05" value="0.95"></label>
+    <p class="notice" id="novoice" hidden></p>
+    <div class="acts"><button class="btn primary" data-act="test-voice">Tester la voix</button><button class="btn ghost" data-act="close-pop">Fermer</button></div>
+  </div>
+</header>
+<div class="chips-nav" id="chips-nav"></div>
+<p class="notice" id="nostore" hidden style="max-width:1600px;margin:12px auto 0">La progression ne peut pas être gardée dans ce navigateur (stockage local bloqué pour les fichiers ouverts directement). Ouvre la page dans Edge ou Chrome.</p>
+<div class="layout" id="layout">
+  <nav class="side" id="side" aria-label="Navigation secondaire"></nav>
+  <main id="main" tabindex="-1"></main>
+  <aside class="detail" id="detail" aria-label="Fiche détaillée"></aside>
+</div>
+<footer class="foot">
+/*PIED*/
+</footer>
+<script type="application/json" id="donnees">/*DONNEES*/</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITRE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Naskh+Arabic:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, warm and lively
+   IDEA a printed picture dictionary: one big flashcard to turn over, a sheet of stickers beside it
+   PICTURE the big flashcard, its picture on a sun-yellow disc, turning over to the translation, Arabic and an example
+   COLOUR cobalt band, white page, sun yellow for cards and right answers, coral for traps
+   TYPE Fredoka for words, Nunito for text, Noto Naskh Arabic for Arabic
+   LAYOUT laptop: band with collections and themes, then card left and stickers right; phone: title, themes, card, stickers */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0d24);--ink:light-dark(#151845,#f2f3ff);--soft:light-dark(#555a82,#b4b8dc);--band:light-dark(#2335d9,#151b5e);--sun:#ffd84d;--back:light-dark(#ffd84d,#ecc63c);--coral:light-dark(#d93d31,#ff8378);--card:light-dark(#ffffff,#171a3f);--line:light-dark(#dde0f2,#2c3170);--tint:light-dark(#eef0ff,#1e2256);--blue:light-dark(#2335d9,#a3adff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.w{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,50px);text-wrap:balance}
+.lead{margin:10px 0 0;font-size:17px;color:#e2e6ff;max-width:62ch}
+.lead a{color:var(--sun);font-weight:800}
+.pages{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pages a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-weight:800;text-decoration:none}
+.pages a:hover{background:rgba(255,255,255,.26)}
+.pages a[aria-current=page]{background:var(--sun);color:#151845}
+.prog{flex:0 1 300px;min-width:220px}
+.prog b{font:600 30px/1 Fredoka,sans-serif;color:var(--sun)}
+.meter{height:10px;border-radius:6px;background:rgba(255,255,255,.22);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--sun);border-radius:6px;transition:width .4s}
+.cols{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.col{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800}
+.col:hover{border-color:#fff}
+.col[aria-pressed=true]{background:#fff;color:#151845;border-color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;flex:1 1 520px;padding-bottom:4px;scrollbar-width:thin}
+.tab{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font-weight:800;white-space:nowrap}
+.tab:hover{background:rgba(255,255,255,.26)}
+.tab[aria-selected=true]{background:var(--sun);color:#151845}
+.seg{display:inline-flex;background:rgba(0,0,0,.25);border-radius:24px;padding:4px}
+.seg button{min-height:40px;padding:0 20px;border-radius:20px;color:#fff;font-weight:800}
+.seg button[aria-pressed=true]{background:#fff;color:#151845}
+.voix{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#fff}
+.voix select{min-height:44px;font:inherit;font-size:16px;font-weight:600;border-radius:12px;border:0;padding:0 10px;max-width:15em;background:#fff;color:#151845}
+.warn{margin:16px 0 0;background:var(--sun);color:#151845;border-radius:14px;padding:12px 16px;max-width:85ch}
+.stage{display:grid;gap:clamp(20px,3vw,44px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.stage.learn{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.stage.learn .left{position:sticky;top:16px;align-self:start}}
+.flip{perspective:1400px}
+.inner{display:grid;transition:transform .6s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:clamp(18px,3vw,30px);border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:14px;min-height:440px}
+.back{transform:rotateY(180deg);background:var(--back);color:#151845;border-color:transparent}
+.disc{align-self:center;width:clamp(170px,28vw,230px);aspect-ratio:1;border-radius:50%;background:var(--sun);display:grid;place-items:center;box-shadow:inset -12px -16px 0 rgba(0,0,0,.08),inset 8px 8px 0 rgba(255,255,255,.35)}
+.disc.sm{width:150px}
+.pic{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:clamp(84px,13vw,124px);line-height:1}
+.pic svg{width:clamp(110px,18vw,150px);height:auto;display:block}
+.disc.sm .pic{font-size:84px}
+.disc.sm .pic svg{width:100px}
+.front .w{font-size:clamp(34px,5vw,50px);text-align:center;text-wrap:balance}
+.front .w.long{font-size:clamp(24px,3.4vw,34px);line-height:1.15}
+.pron{text-align:center;color:var(--soft);margin:-6px 0 0;font-size:17px}
+.exf{align-self:center;display:flex;gap:12px;align-items:center;background:var(--tint);border-radius:16px;padding:10px 16px;max-width:36em;animation:rise .5s .15s both}
+.exf p{margin:0;font-size:18px;line-height:1.4}
+.exf b{color:var(--blue)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);font-weight:800;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--blue)}
+.btn.main{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0b0d24)}
+.btn svg{width:20px;height:20px}
+.back .btn{background:#fff;color:#151845;border-color:transparent}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;align-items:end}
+.lab{display:block;font:800 13px/1.3 Nunito,sans-serif;opacity:.75;margin-bottom:4px}
+.back .fr{font-size:clamp(26px,3.6vw,36px);line-height:1.15}
+.arb{text-align:right}
+.ar{font-family:"Noto Naskh Arabic","Segoe UI",serif;font-size:24px;line-height:1.5;direction:rtl;margin:0}
+.def,.forms{margin:0;font-size:17px}
+.forms{font-weight:800}
+.exb{display:flex;gap:12px;background:rgba(255,255,255,.6);border-radius:16px;padding:12px 14px;align-items:flex-start}
+.exb p{margin:0}
+.exb .en{font-weight:800;font-size:18px}
+.exb .frx{margin-top:2px;color:#3d3f66}
+.exb>div{flex:1}
+.exb .arx{margin-top:6px;font-family:"Noto Naskh Arabic","Segoe UI",serif;font-size:20px;line-height:1.6;color:#151845;text-align:right}
+.say{flex:none;width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--blue);display:grid;place-items:center}
+.say svg{width:22px;height:22px}
+.back .say{background:#151845;color:#ffd84d}
+.tip{margin:0;background:light-dark(#fff0ee,#3a1d2a);border-radius:14px;padding:12px 14px}
+.tip>b:first-child{color:var(--coral);margin-right:6px}
+.back .tip{background:rgba(255,255,255,.45)}
+.back .tip>b:first-child{color:#b3261e}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.count{font-weight:800;white-space:nowrap}
+.know[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#151845}
+.side h2{font-size:clamp(28px,3.4vw,40px)}
+.src{color:var(--soft);margin:6px 0 14px}
+.side .tip{margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.tile{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:108px;text-align:center;font-weight:800;line-height:1.2;position:relative;overflow-wrap:anywhere}
+.tile .pic{font-size:42px}
+.tile .pic svg{width:50px}
+.tile.lg{font-size:.84em}
+.tile:hover{border-color:var(--blue)}
+.tile[aria-current=true]{border-color:var(--blue);background:var(--tint)}
+.tile.k::after{content:"✓";position:absolute;top:6px;right:7px;width:22px;height:22px;border-radius:50%;background:var(--sun);color:#151845;font-size:13px;display:grid;place-items:center}
+.tile.q{font-size:14px;font-weight:600}
+.hint{color:var(--soft);font-size:14px;margin:12px 0 0}
+.gram{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g{border:2px solid var(--line);border-radius:20px;padding:20px;background:var(--card);display:flex;flex-direction:column;gap:12px}
+.g h3{font-size:26px}
+.g .src{margin:-6px 0 0}
+.f{display:flex;flex-wrap:wrap;gap:6px}
+.f span{background:var(--tint);border-radius:10px;padding:4px 10px;font-weight:600}
+.f span b{color:var(--blue)}
+.f span.s{background:var(--sun);color:#151845;font-weight:800}
+.ex{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ex li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;align-items:start}
+.ex .say{grid-row:span 2}
+.ex .en{font-weight:800}
+.ex .frx{color:var(--soft)}
+.fqs{display:grid;gap:6px}
+.fq{display:grid;grid-template-columns:minmax(8.5em,auto) minmax(0,1fr) 3.2em;gap:10px;align-items:center}
+.fq small{color:var(--soft);font-size:13px}
+.tr{height:14px;border-radius:7px;background:var(--tint);overflow:hidden}
+.tr i{display:block;height:100%;background:var(--blue);border-radius:7px}
+.pc{text-align:right;font-weight:800;white-space:nowrap}
+.nest{border-radius:16px;padding:12px 14px 14px}
+.nest p{margin:0}
+.nest b{font:600 22px/1 Fredoka,sans-serif;margin-right:6px}
+.eg{font-weight:800;margin-top:4px!important}
+.n1{background:var(--tint)}
+.n2{background:var(--sun);color:#151845;margin-top:10px}
+.n3{background:#d93d31;color:#fff;margin-top:10px}
+.ed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ed div{background:var(--tint);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.ed b{font:600 20px/1.2 Fredoka,sans-serif;text-align:center}
+.chipb{min-height:44px;border-radius:10px;background:var(--card);border:2px solid var(--line);font-weight:800}
+.col.mixb{border-style:dashed}
+.mixbox{max-width:920px;margin:0 auto;width:100%;border:2px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,32px);background:var(--card);display:flex;flex-direction:column;gap:14px}
+.mixbox h2{font-size:clamp(24px,3vw,32px)}
+.mixbox h3{font-size:19px;margin-top:8px}
+.mixbox h3 small{font-weight:600;font-size:15px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .chipb{padding:0 14px}
+.chipb[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0b0d24)}
+.chipb small{font-weight:600;opacity:.8;margin-left:6px}
+.mgrp{border-top:1px solid var(--line);padding-top:10px}
+.mgrp p{margin:0 0 8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mgrp p small{color:var(--soft)}
+.mgrp .lk{background:none;border:0;color:var(--blue);font-weight:800;text-decoration:underline;min-height:32px;padding:0 4px}
+.nb{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.nb input[type=range]{flex:1 1 260px;accent-color:var(--blue)}
+.nb input[type=number]{width:120px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 10px;font-weight:800;font-size:18px;background:var(--card);color:var(--ink)}
+.warn2{color:var(--coral);font-weight:800;margin:0}
+.qhint{margin:-6px 0 0;font-weight:800;font-size:20px;color:var(--soft)}
+.qar.sm{font-size:clamp(26px,4vw,34px);margin-top:-6px}
+.quiz{max-width:780px;margin:0 auto;width:100%}
+.qcard{border:2px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,32px);background:var(--card);display:flex;flex-direction:column;gap:16px}
+.qtop{display:flex;justify-content:space-between;gap:10px;font-weight:800;color:var(--soft)}
+.meter.q{background:var(--tint);margin:0}
+.meter.q i{background:var(--blue)}
+.qprompt{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.qq{font:600 clamp(24px,3.4vw,32px)/1.2 Fredoka,sans-serif;margin:0;text-wrap:balance}
+.qq b{color:var(--blue)}
+.qar{font-family:"Noto Naskh Arabic","Segoe UI",serif;font-size:clamp(30px,5vw,42px);line-height:1.5;direction:rtl;margin:0;color:var(--blue);font-weight:700;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:58px;border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-weight:800;font-size:17px;text-align:start;background:var(--card)}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--sun);border-color:var(--sun);color:#151845;animation:pop .45s}
+.opt.no{border-color:var(--coral);color:var(--coral);animation:shake .4s}
+.fb{margin:0;min-height:1.6em;font-weight:800}
+.fb .exs{display:block;font-weight:600;color:var(--ink)}
+.good{color:var(--blue)}
+.bad{color:var(--coral)}
+.score{font:600 clamp(60px,11vw,92px)/1 Fredoka,sans-serif;color:var(--blue);margin:0;text-align:center}
+.res .qq{text-align:center}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}
+@keyframes pop{50%{transform:scale(1.05)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.foot{background:var(--tint)}
+.foot h2{font-size:28px;margin-bottom:8px}
+.foot p{margin:6px 0;max-width:75ch}
+.mute .sp{display:none}
+@media(max-width:600px){.face{min-height:0}.opts{grid-template-columns:minmax(0,1fr)}.nav .btn{padding:0 12px}.col{padding:0 12px}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:800}.ed{gap:6px}.ed div{padding:8px 6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Familles de mots : le verbe, puis nom, adjectif, adverbe et contraire de l'adjectif */
+.fam{border-radius:24px;padding:clamp(18px,3vw,30px);border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:14px}
+.fmv{display:flex;align-items:center;gap:18px}
+.fmv .disc{width:96px;flex:none}
+.fmv .pic{font-size:54px}
+.fmv .pic svg{width:64px}
+.fmv .w{text-align:left;font-size:clamp(32px,4.4vw,46px)}
+.fmv .pron{text-align:left;margin:4px 0 0}
+.fmt{margin:4px 0 0;font-weight:800;font-size:18px}
+.fmt .ar{display:inline;font-size:21px;color:var(--blue)}
+.fmb{display:grid;gap:10px}
+.fmr{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;border:2px solid var(--sun);border-radius:16px;padding:9px 14px;background:light-dark(#fffbea,#26264a);color:inherit;font:inherit;cursor:pointer}
+.fmr:hover{border-color:var(--blue)}
+.fmr .k{font:800 12px/1.25 Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.fmr .k small{display:block;font-size:11px;letter-spacing:0;text-transform:none}
+.fmr .m b{display:block;font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;font-size:23px;line-height:1.15}
+.fmr .m small{display:block;color:var(--soft);font-size:15px}
+.fmr .ar{font-size:21px;color:var(--blue)}
+.fmr.c{border-color:var(--coral);background:light-dark(#fff1ef,#3a1d2a)}
+.fam .exb{background:var(--tint)}
+.fam .exb .frx{color:var(--soft)}
+.fam .exb .arx{color:var(--ink)}
+@media (max-width:520px){.fmr{grid-template-columns:minmax(0,1fr) auto}.fmr .k{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>{{TITRE}}</h1>
+    <p class="lead">{{LEAD}} <a href="{{AUTRE_FICHIER}}">{{AUTRE_NOM}} →</a></p>
+    <nav class="pages" aria-label="Cours">{{NAV}}</nav>
+   </div>
+   <div class="prog" aria-live="polite"><div><b id="pn">0</b> <span id="pl">mot connu</span> sur <span id="pt">0</span></div><div class="meter"><i id="pm" style="width:0%"></i></div></div>
+  </div>
+  <div class="cols" id="cols" role="group" aria-label="Collections"></div>
+  <div class="bar">
+   <div class="tabs" id="tabs" role="tablist" aria-label="Thèmes"></div>
+   <div class="seg" role="group" aria-label="Mode">
+    <button data-act="mode" data-m="learn" aria-pressed="true">Apprendre</button>
+    <button data-act="mode" data-m="quiz" aria-pressed="false">Quiz</button>
+    <button data-act="mode" data-m="quizar" aria-pressed="false">Quiz arabe</button>
+   </div>
+   <label class="voix sp" for="voice">Voix <select id="voice"><option>recherche…</option></select></label>
+  </div>
+  <p class="warn" id="novoice" hidden></p>
+ </div>
+</header>
+<main class="band"><div class="wrap"><div id="stage" class="stage"></div></div></main>
+<footer class="band foot">
+ <div class="wrap">
+  <h2>Comment travailler</h2>
+  <p>Un thème par séance : lis le mot et sa phrase d'exemple, écoute-les, puis clique « Retourner la carte » pour la traduction et l'exemple en arabe. Coche « Je le connais » quand le mot est acquis, puis passe en mode Quiz pour vérifier. Le Quiz arabe donne le mot en arabe : retrouve-le parmi les quatre réponses. Le Quiz mélangé (dernier bouton de la rangée des niveaux) tire des mots au hasard dans les niveaux et les thèmes choisis, avec le nombre de questions voulu, jusqu'à tous les mots trouvés. La partie Familles de mots part d'un verbe et donne son nom, son adjectif, son adverbe et le contraire de l'adjectif ; son quiz demande la bonne forme du mot.</p>
+  <p>Sources : des leçons d'anglais de niveau A2, le vocabulaire des métiers du logiciel (réunions, code, tests, support, ERP, CRM, DevOps) et les packs Learn With Daddy (vocabulaire A1 et B1, 100 questions du quotidien). Les mots sont rangés par niveau (A1-A2, B1-B2, C1-C2), puis par thème. Les verbes à particule (get up, look for, deal with…) ont leur partie à eux, avec un onglet par particule.</p>
+  <p>Le son utilise une voix {{LANGUE}} de ton navigateur ({{VOIX}} dans Edge). Les mots cochés « Je le connais » restent sur cet appareil.</p>
+  <p>Les liens vers Grammaire, Conjugaison et la version {{AUTRE_LANGUE}} marchent quand les fichiers gardent leur rangement : dossiers Anglais et Francais côte à côte.</p>
+  <p id="nosound" hidden><b>Le son ne marche pas dans ce navigateur</b> : ouvre la page dans Edge ou Chrome.</p>
+ </div>
+</footer>
+<script>
+{
+const D=/*DONNEES*/null;
+const CIBLE=D.cible,AUTRE=CIBLE==='en'?'fr':'en',LANG={en:'anglais',fr:'français'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SVG=D.svg;
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const PICS={
+time:'<div class="nest n1"><p><b>in</b>les mois, les années, les saisons, les moments du jour</p><p class="eg">in June · in 2026 · in summer · in the morning</p><div class="nest n2"><p><b>on</b>les jours et les dates</p><p class="eg">on Monday · on 4th December · on my birthday</p><div class="nest n3"><p><b>at</b>l\'heure exacte</p><p class="eg">at 9 o\'clock · at noon · at night</p></div></div></div>',
+freq:'<div class="fqs">'+[["always","toujours",100],["usually","d'habitude",90],["often","souvent",70],["sometimes","parfois",50],["rarely","rarement",10],["never","jamais",0]].map(([w,f,p])=>`<div class="fq"><span><b>${w}</b> <small>${esc(f)}</small></span><span class="tr"><i style="width:${p}%"></i></span><span class="pc">${p} %</span></div>`).join('')+'</div>',
+ed:'<div class="ed">'+[["« t »","worked fixed pushed stopped"],["« d »","played called opened deployed"],["« id »","started needed tested updated"]].map(([s,ws])=>`<div><b>${s}</b>${ws.split(' ').map(x=>`<button class="chipb" data-act="say" data-t="${x}">${x}</button>`).join('')}</div>`).join('')+'</div>'
+};
+const COLS=D.cols,THEMES=COLS.flatMap(c=>c.themes.map(t=>({...t,col:c.id})));
+const ALL=THEMES.reduce((n,t)=>n+(t.w?t.w.length:0),0);
+const st={th:THEMES[0].id,mode:'learn',i:0,flip:false,view:''};
+let known=new Set(),quiz=null,voices=[],vReady=false;
+const KK='vocab-connus-'+CIBLE,KV='vocab-voix-'+CIBLE;
+try{known=new Set(JSON.parse(localStorage.getItem(KK)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KK,JSON.stringify([...known]))}catch(e){}};
+/* quiz mélangé : niveaux, thèmes, type et nombre de questions, gardés sur cet appareil */
+const KM='vocab-melange-'+CIBLE,AVEC=t=>t.w&&t.w.length,MCOLS=COLS.filter(c=>c.themes.some(AVEC)).map(c=>c.id);
+let mix={cols:MCOLS.slice(),th:THEMES.filter(AVEC).map(t=>t.id),type:'quiz',n:20};
+try{const m=JSON.parse(localStorage.getItem(KM)||'null');if(m&&Array.isArray(m.th)&&Array.isArray(m.cols))mix={...mix,...m}}catch(e){}
+const mixSave=()=>{try{localStorage.setItem(KM,JSON.stringify(mix))}catch(e){}};
+const theme=()=>THEMES.find(t=>t.id===st.th)||THEMES[0];
+const tw=e=>e[CIBLE],ow=e=>e[AUTRE];
+const key=(t,e)=>e.id||t.id+':'+e.en;
+/* Familles de mots : fm = [nom, adjectif, adverbe, contraire de l'adjectif], chacun [anglais, français, arabe] */
+const FT=['Nom','Adjectif','Adverbe','Contraire'],FQ=['le nom','l’adjectif','l’adverbe','le contraire'],FL=CIBLE==='en'?0:1;
+const fw=(e,i)=>strip(e.fm[i][FL]);
+function hlFam(ex,e){const s=esc(ex),ws=[tw(e),...e.fm.map(f=>f[FL])].map(strip).filter(Boolean).sort((a,b)=>b.length-a.length).map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+try{return s.replace(new RegExp('(?<!\\p{L})(?:'+ws.join('|')+')\\p{L}*','giu'),'<b>$&</b>')}catch(err){return s}}
+/* une question : la forme demandée (nom, adjectif, adverbe ou contraire) parmi les formes de la même famille */
+function famQ(e,ar,pool){const i=Math.floor(Math.random()*4),ans=fw(e,i),skip=!ar&&i===3?fw(e,1):null,opts=[];
+for(let j=0;j<4;j++){const v=fw(e,j);if(v&&v!==skip&&!opts.includes(v))opts.push(v)}
+for(const o of shuffle(pool.filter(x=>x.k==='f'&&x!==e))){if(opts.length>=4)break;const v=fw(o,i);if(v&&v!==skip&&!opts.includes(v))opts.push(v)}
+return{k:ar?'fa':'f',e,fi:i,opts:shuffle(opts),ans,why:i===3?fw(e,1)+' ↔ '+ans:tw(e)+' → '+FT[i].toLowerCase()+' : '+ans}}
+function famHTML(t){const e=t.w[st.i],k=known.has(key(t,e)),w=tw(e),O=1-FL,ex=CIBLE==='en'?e.ex:e.xf,tr=CIBLE==='en'?e.xf:e.ex,tout=[w,...e.fm.map(f=>f[FL])].join(', ');
+return `<div class="fam" id="card"><div class="fmv"><div class="disc"><span class="pic">${pic(e.p)}</span></div><div><span class="lab">Verbe</span><h2 class="w">${esc(w)}</h2>${CIBLE==='en'&&e.pr?`<p class="pron">${esc(e.pr)}</p>`:''}<p class="fmt">${esc(ow(e))} · <span class="ar" lang="ar">${esc(e.ar)}</span></p></div></div>
+<div class="fmb">${e.fm.map((f,i)=>`<button class="fmr${i===3?' c':''}" data-act="say" data-t="${esc(f[FL])}" aria-label="${FT[i]} : ${esc(f[FL])}, écouter"><span class="k">${i===3?'Contraire<small>de l’adjectif</small>':FT[i]}</span><span class="m"><b>${esc(f[FL])}</b><small>${esc(f[O])}</small></span><span class="ar" lang="ar">${esc(f[2])}</span></button>`).join('')}</div>
+${ex?`<div class="exb"><button class="say sp" data-act="say" data-t="${esc(ex)}" aria-label="Écouter la phrase">${SPK}</button><div><span class="lab">Exemple</span><p class="en">${hlFam(ex,e)}</p><p class="frx">${esc(tr||'')}</p>${e.xa?`<p class="arx" lang="ar" dir="rtl">${esc(e.xa)}</p>`:''}</div></div>`:''}
+${e.t?`<p class="tip"><b>Astuce</b>${e.t}</p>`:''}
+<div class="acts"><button class="btn main sp" data-act="say" data-t="${esc(tout)}">${SPK}Écouter la famille</button><button class="btn sp" data-act="slow" data-t="${esc(tout)}">Lentement</button></div></div>
+<div class="nav"><button class="btn" data-act="prev" aria-label="Précédent">← Avant</button><span class="count">${st.i+1} / ${t.w.length}</span><button class="btn know" data-act="know" aria-pressed="${k}">${k?'Je la connais ✓':'Je la connais'}</button><button class="btn" data-act="next" aria-label="Suivant">Après →</button></div>`}
+/* questions avec image : l'image suffit pour ces thèmes concrets ; ailleurs (mots abstraits), la traduction s'affiche dessous */
+const CONCRET=/^(Couleurs et formes|Corps humain|Maison|Salle de bain|Cuisine|Nourriture|Vêtements et accessoires|Ville et transport|Nature et météo|Animaux|Sport et forme)$/;
+const indice=(t,e)=>CONCRET.test(t.name)?'':ow(e);
+const pic=p=>p.startsWith('svg:')?SVG[p.slice(4)]:esc(p);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const canSpeak='speechSynthesis' in window;
+const rank=v=>(/natural|online|neural/i.test(v.name)?0:/google/i.test(v.name)?2:4)+((CIBLE==='en'?/GB/:/FR/).test(v.lang)?0:1);
+function loadVoices(){let all=[];try{all=window.speechSynthesis.getVoices()}catch(e){}if(all.length)vReady=true;voices=all.filter(v=>v.lang.toLowerCase().startsWith(CIBLE)).sort((a,b)=>rank(a)-rank(b));fillVoices();showTab()}
+function fillVoices(){const s=$('#voice'),w=$('#novoice');if(!s||!w)return;
+if(!voices.length){s.innerHTML=`<option>${vReady?'aucune voix '+LANG[CIBLE]+'e':'recherche…'}</option>`;s.disabled=true;w.hidden=!vReady;return}
+s.disabled=false;w.hidden=true;let cur='';try{cur=localStorage.getItem(KV)||''}catch(e){}
+if(!voices.some(v=>v.name===cur))cur=voices[0].name;
+s.innerHTML=voices.map(v=>`<option value="${esc(v.name)}"${v.name===cur?' selected':''}>${esc(v.name.replace(/^(Microsoft|Google) /,'').replace(/ - (English|French|Français|Anglais).*$/i,''))} · ${esc(v.lang)}</option>`).join('')}
+/* jamais une voix d'une autre langue : sans la bonne voix, on explique quoi faire */
+function speak(text,slow){try{if(!voices.length)loadVoices();if(!voices.length){vReady=true;fillVoices();const w=$('#novoice');if(w)w.scrollIntoView({block:'center'});return}
+const s=window.speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(text);const v=voices.find(x=>x.name===$('#voice').value)||voices[0];u.voice=v;u.lang=v.lang;u.rate=slow?.6:.95;s.speak(u)}catch(e){}}
+function strip(w){return CIBLE==='en'?w.replace(/^(a|an|the) /i,''):w.replace(/^(le |la |les |l'|l’|un |une |des |du )/i,'').split(',')[0]}
+function hl(ex,w){const k=esc(strip(w)),e=esc(ex),i=e.toLowerCase().indexOf(k.toLowerCase());return i<0||!k?e:e.slice(0,i)+'<b>'+e.slice(i,i+k.length)+'</b>'+e.slice(i+k.length)}
+function chip(s){let c='';if(s[0]==='*'){c=' class="s"';s=s.slice(1)}const [a,b]=s.split('|');return `<span${c}>${esc(a)}${b?' → <b>'+esc(b)+'</b>':''}</span>`}
+function prog(){const n=THEMES.reduce((s,t)=>s+(t.w?t.w.filter(e=>known.has(key(t,e))).length:0),0);$('#pn').textContent=n;$('#pl').textContent=n<2?'mot connu':'mots connus';$('#pm').style.width=(100*n/ALL)+'%'}
+function cardHTML(t){if(t.fam)return famHTML(t);const e=t.w[st.i],k=known.has(key(t,e)),w=tw(e),ex=CIBLE==='en'?e.ex:e.xf,tr=CIBLE==='en'?e.xf:e.ex;
+return `<div class="flip${st.flip?' on':''}" id="card"><div class="inner">
+<div class="face front"${st.flip?' inert':''}><div class="disc"><span class="pic">${pic(e.p)}</span></div><h2 class="w${w.length>22?' long':''}">${esc(w)}</h2>${CIBLE==='en'&&e.pr?`<p class="pron">${esc(e.pr)}</p>`:''}
+${ex&&e.k!=='q'?`<div class="exf"><button class="say sp" data-act="say" data-t="${esc(ex)}" aria-label="Écouter la phrase">${SPK}</button><p><span class="lab">Exemple</span>${hl(ex,w)}</p></div>`:''}
+<div class="acts"><button class="btn main sp" data-act="say" data-t="${esc(w)}">${SPK}Écouter</button><button class="btn sp" data-act="slow" data-t="${esc(w)}">Lentement</button><button class="btn" data-act="flip">Retourner la carte</button></div></div>
+<div class="face back"${st.flip?'':' inert'}><div class="row"><div><span class="lab">En ${LANG[AUTRE]}</span><h2 class="w fr">${esc(ow(e))}</h2></div><div class="arb"><span class="lab">بالعربي</span><p class="ar" lang="ar">${esc(e.ar)}</p></div></div>
+${e.d?`<p class="def"><span class="lab">${e.k==='s'?'Le son':'Le sens'}</span>${esc(e.d)}</p>`:''}
+${CIBLE==='en'&&e.f?`<p class="forms"><span class="lab">Conjugaison : base · passé · participe</span>${esc(e.f)}</p>`:''}
+${CIBLE==='en'&&e.r?`<p class="def"><span class="lab">La même famille</span>${esc(e.r)}</p>`:''}
+${ex?`<div class="exb"><button class="say sp" data-act="say" data-t="${esc(ex)}" aria-label="Écouter la phrase">${SPK}</button><div><p class="en">${hl(ex,w)}</p><p class="frx">${esc(tr||'')}</p>${e.xa?`<p class="arx" lang="ar" dir="rtl">${esc(e.xa)}</p>`:''}</div></div>`:''}
+${e.t?`<p class="tip"><b>Astuce</b>${e.t}</p>`:''}<div class="acts"><button class="btn" data-act="flip">Revoir l'image</button></div></div>
+</div></div>
+<div class="nav"><button class="btn" data-act="prev" aria-label="Précédent">← Avant</button><span class="count">${st.i+1} / ${t.w.length}</span><button class="btn know" data-act="know" aria-pressed="${k}">${k?'Je le connais ✓':'Je le connais'}</button><button class="btn" data-act="next" aria-label="Suivant">Après →</button></div>`}
+function sideHTML(t){const n=t.w.filter(e=>known.has(key(t,e))).length;return `<h2>${esc(t.name)}</h2><p class="src">${t.w.length} ${t.fam?'familles':'fiches'} · ${n} connue${n>1?'s':''} · ${esc(t.src)}</p>${t.note?`<p class="tip"><b>Le savais-tu ?</b>${t.note}</p>`:''}<div class="grid">${t.w.map((e,i)=>`<button class="tile${e.k==='q'?' q':''}${known.has(key(t,e))?' k':''}${/[^ '’-]{13,}/.test(tw(e))?' lg':''}" data-act="pick" data-i="${i}" aria-current="${i===st.i}"><span class="pic">${pic(e.p)}</span>${esc(tw(e))}</button>`).join('')}</div><p class="hint">Clique sur une image pour l'ouvrir en grand. Flèches ← → du clavier : fiche suivante ou précédente.</p>`}
+function gramHTML(){return `<div class="gram">${D.G.map(g=>`<article class="g"><h3>${esc(g.t)}</h3><p class="src">Leçon : ${esc(g.src)}</p>${g.pic?PICS[g.pic]:''}${g.f?`<div class="f">${g.f.map(chip).join('')}</div>`:''}<ul class="ex">${g.ex.map(([e,f])=>`<li><button class="say sp" data-act="say" data-t="${esc(e)}" aria-label="Écouter">${SPK}</button><span class="en">${esc(e)}</span><span class="frx">${esc(f)}</span></li>`).join('')}</ul><p class="tip"><b>À retenir</b>${g.tip}</p></article>`).join('')}</div>`}
+function newQuiz(){const t=theme();let qs;
+if(t.fam)qs=shuffle(t.w.slice()).slice(0,10).map(e=>famQ(e,st.mode==='quizar',t.w));
+else if(t.w&&st.mode==='quizar')qs=shuffle(t.w.slice()).slice(0,10).map(e=>{const ans=tw(e),autres=shuffle(t.w.filter(x=>x!==e).map(tw)).filter((v,i,a)=>v!==ans&&a.indexOf(v)===i).slice(0,3);return{k:4,e,opts:shuffle([ans,...autres]),ans,why:e.ar+' = '+ans}});
+else if(!t.w)qs=shuffle(D.GQ.slice()).slice(0,10).map(q=>({k:'g',q:q[0],opts:shuffle(q[1].slice()),ans:q[1][0],why:q[2]}));
+else qs=shuffle(t.w.slice()).slice(0,10).map((e,n)=>{
+/* sons proches : une question sur deux à l'écoute, avec les mots du même groupe parmi les choix */
+if(t.son&&canSpeak&&n%2===0){const i=t.w.indexOf(e),z=t.taille||2,g=t.w.slice(i-i%z,i-i%z+z).map(tw),autres=shuffle(t.w.map(tw).filter(v=>!g.includes(v)));return{k:3,e,dit:t.homo?e.ex:tw(e),homo:t.homo,opts:shuffle([...g,...autres].slice(0,4)),ans:tw(e),why:tw(e)+' '+(e.pr||'')+' = '+ow(e)}}
+const k=e.k==='q'?1+n%2:n%3,f=k===2?ow:tw,ans=f(e);
+const autres=shuffle(t.w.filter(x=>x!==e).map(f)).filter((v,i,a)=>v!==ans&&a.indexOf(v)===i).slice(0,3);
+return{k,e,ind:k===0?indice(t,e):'',opts:shuffle([ans,...autres]),ans,why:tw(e)+' = '+ow(e)}});
+quiz={th:st.th,qs,n:0,log:[]}}
+function drawQuiz(){const el=$('#quiz'),N=quiz.qs.length,q=quiz.qs[quiz.n],ok=quiz.log.filter(l=>l.ok).length;
+if(!q){el.innerHTML=`<div class="qcard res"><p class="score">${ok} / ${N}</p><p class="qq">${ok===N?'Parfait !':ok>=N*.7?'Très bien, continue !':'On revoit les cartes, puis on recommence.'}</p><div class="scroll"><table class="stack"><thead><tr><th>N°</th><th>Ta réponse</th><th>Correction</th><th>À retenir</th></tr></thead><tbody>${quiz.log.map((l,i)=>`<tr><td data-l="N°">${i+1}</td><td data-l="Ta réponse" class="${l.ok?'good':'bad'}">${esc(l.you)}</td><td data-l="Correction">${esc(l.ans)}</td><td data-l="À retenir">${esc(l.why)}</td></tr>`).join('')}</tbody></table></div><div class="acts"><button class="btn main" data-act="again">Rejouer</button>${quiz.mix?'<button class="btn" data-act="mixset">Changer les réglages</button>':'<button class="btn" data-act="mode" data-m="learn">Revoir les cartes</button>'}</div></div>`;return}
+let pr;
+if(q.k==='g')pr=`<p class="qq">${esc(q.q)}</p>`;
+else if(q.k==='f')pr=q.fi===3?`<p class="qq">Quel est <b>le contraire</b> de l’adjectif <b>${esc(fw(q.e,1))}</b> ?</p>`:`<p class="qq">Quel est <b>${FQ[q.fi]}</b> de <b>${esc(tw(q.e))}</b> ?</p><p class="qhint">${esc(ow(q.e))} · <span lang="ar">${esc(q.e.ar)}</span></p>`;
+else if(q.k==='fa')pr=`<p class="qq">Comment dit-on en ${LANG[CIBLE]} ?</p><p class="qar" lang="ar">${esc(q.e.fm[q.fi][2])}</p><p class="qhint">Famille de « ${esc(tw(q.e))} »</p>`;
+else if(q.k===0)pr=`<div class="disc sm"><span class="pic">${pic(q.e.p)}</span></div><p class="qq">Comment dit-on en ${LANG[CIBLE]} ?</p>${q.e.ar?`<p class="qar sm" lang="ar">${esc(q.e.ar)}</p>`:''}${q.ind?`<p class="qhint">« ${esc(q.ind)} »</p>`:''}`;
+else if(q.k===4)pr=`<p class="qq">Comment dit-on en ${LANG[CIBLE]} ?</p><p class="qar" lang="ar">${esc(q.e.ar)}</p>`;
+else if(q.k===1)pr=`<p class="qq">Comment dit-on « ${esc(ow(q.e))} » en ${LANG[CIBLE]} ?</p>`;
+else if(q.k===3)pr=`<p class="qq">${q.homo?'Écoute la phrase : quel mot as-tu entendu ? Le contexte te le dit.':'Écoute : quel mot entends-tu ?'}</p><div class="acts"><button class="btn main" data-act="say" data-t="${esc(q.dit)}">${SPK}Réécouter</button><button class="btn" data-act="slow" data-t="${esc(q.dit)}">Lentement</button></div>`;
+else pr=`<p class="qq">Que veut dire <b>${esc(tw(q.e))}</b> ?</p><button class="btn sp" data-act="say" data-t="${esc(tw(q.e))}">${SPK}Écouter</button>`;
+el.innerHTML=`<div class="qcard"><div class="qtop"><span>Question ${quiz.n+1} / ${N}</span><span>${ok} juste${ok>1?'s':''}</span></div><div class="meter q"><i style="width:${100*quiz.n/N}%"></i></div><div class="qprompt">${pr}</div><div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-act="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div><p class="fb" id="fb" aria-live="polite"></p><div class="acts"><button class="btn main" id="qn" data-act="qnext" hidden>${quiz.n+1<N?'Question suivante →':'Voir le résultat →'}</button>${quiz.mix?'<button class="btn" data-act="mixstop">Arrêter et voir le résultat</button>':''}</div></div>`;
+if(q.k===3)setTimeout(()=>speak(q.dit),300)}
+function answer(i){const q=quiz.qs[quiz.n];if(!q||q.picked!=null)return;q.picked=i;const you=q.opts[i],ok=you===q.ans;
+document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.opts[j]===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+quiz.log.push({you,ans:q.ans,ok,why:q.why});
+const fb=$('#fb');fb.className='fb '+(ok?'good':'bad');
+let ex='';if(q.e){const a=CIBLE==='en'?q.e.ex:q.e.xf,b=CIBLE==='en'?q.e.xf:q.e.ex;ex=a?(q.e.k==='f'?hlFam(a,q.e):hl(a,tw(q.e)))+(b?' · '+esc(b):''):esc(q.why)}else ex=esc(q.why);
+fb.innerHTML=(ok?'Bravo !':'La bonne réponse : '+esc(q.ans)+'.')+`<span class="exs">${ex}</span>`;
+const n=$('#qn');n.hidden=false;n.focus({preventScroll:true})}
+/* le réservoir : les mots des thèmes cochés, chacun une seule fois */
+function mixPool(){const seen=new Set(),P=[];
+for(const t of THEMES){if(!AVEC(t)||!mix.cols.includes(t.col)||!mix.th.includes(t.id))continue;
+for(const e of t.w){const w=tw(e);if(!w||(mix.type==='quizar'&&!e.ar))continue;const s=w.toLowerCase();if(seen.has(s))continue;seen.add(s);P.push({e,t})}}
+return P}
+function mixHTML(){const P=mixPool().length,n=Math.max(1,Math.min(mix.n,P||1)),lv=COLS.filter(c=>MCOLS.includes(c.id)),tous=lv.every(c=>mix.cols.includes(c.id));
+const grp=lv.filter(c=>mix.cols.includes(c.id)).map(c=>{const T=c.themes.filter(AVEC),on=T.filter(t=>mix.th.includes(t.id)).length;
+return `<div class="mgrp"><p><b>${esc(c.name)}</b><small>${on} / ${T.length} thèmes</small><button class="lk" data-act="mixall" data-c="${c.id}">tout</button><button class="lk" data-act="mixnone" data-c="${c.id}">aucun</button></p><div class="chips">${T.map(t=>`<button class="chipb" data-act="mixth" data-id="${t.id}" aria-pressed="${mix.th.includes(t.id)}">${esc(t.name)}<small>${t.w.length}</small></button>`).join('')}</div></div>`}).join('');
+return `<div class="mixbox"><div><h2>Quiz mélangé</h2><p class="src">Choisis un ou plusieurs niveaux, puis les thèmes : les mots sont tirés au hasard et mélangés.</p></div>
+<h3>1. Niveaux</h3><div class="chips"><button class="chipb" data-act="mixcol" data-id="*" aria-pressed="${tous}">Tous les niveaux</button>${lv.map(c=>`<button class="chipb" data-act="mixcol" data-id="${c.id}" aria-pressed="${mix.cols.includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>
+<h3>2. Thèmes</h3>${grp||'<p class="warn2">Choisis au moins un niveau.</p>'}
+<h3>3. Type de questions</h3><div class="chips"><button class="chipb" data-act="mixtype" data-t="quiz" aria-pressed="${mix.type==='quiz'}">Quiz : image, traduction, sens</button><button class="chipb" data-act="mixtype" data-t="quizar" aria-pressed="${mix.type==='quizar'}">Quiz arabe : le mot à partir de l'arabe</button></div>
+<h3>4. Nombre de questions <small>· <span id="mixp">${P}</span> mot${P>1?'s':''} trouvé${P>1?'s':''}</small></h3>
+${P?`<div class="nb"><input type="range" id="mixr" min="1" max="${P}" value="${n}" aria-label="Nombre de questions"><input type="number" id="mixn" min="1" max="${P}" value="${n}" aria-label="Nombre de questions"></div>
+<div class="chips">${[10,20,50,100].filter(x=>x<P).map(x=>`<button class="chipb" data-act="mixnb" data-n="${x}">${x}</button>`).join('')}<button class="chipb" data-act="mixnb" data-n="${P}">Tous les mots (${P})</button></div>`:'<p class="warn2">Aucun mot : coche au moins un thème.</p>'}
+<div class="acts"><button class="btn main" id="mixgo" data-act="mixgo"${P?'':' disabled'}>Commencer : ${n} question${n>1?'s':''}</button></div></div>`}
+/* trois mauvaises réponses : d'abord dans le même thème, sinon dans tout le réservoir */
+function mixAutres(e,t,f,ans,P){const a=shuffle(t.w.filter(x=>x!==e).map(f)).filter((v,i,r)=>v&&v!==ans&&r.indexOf(v)===i).slice(0,3);
+for(let g=0;a.length<3&&g<60;g++){const v=f(P[Math.floor(Math.random()*P.length)].e);if(v&&v!==ans&&!a.includes(v))a.push(v)}return a}
+function mixStart(){const P=shuffle(mixPool()),N=Math.min(Math.max(1,mix.n),P.length);if(!N)return;const PE=P.map(x=>x.e);
+const qs=P.slice(0,N).map(({e,t},n)=>{
+if(e.k==='f')return famQ(e,mix.type==='quizar',PE);
+if(mix.type==='quizar'){const ans=tw(e);return{k:4,e,opts:shuffle([ans,...mixAutres(e,t,tw,ans,P)]),ans,why:e.ar+' = '+ans}}
+const k=e.k==='q'?1+n%2:n%3,f=k===2?ow:tw,ans=f(e);
+return{k,e,ind:k===0?indice(t,e):'',opts:shuffle([ans,...mixAutres(e,t,f,ans,P)]),ans,why:tw(e)+' = '+ow(e)}});
+quiz={mix:true,qs,n:0,log:[]};render();window.scrollTo({top:0})}
+function openMix(){st.view='mix';quiz=null;render();try{if(location.hash!=='#melange')location.hash='melange'}catch(err){}}
+/* l'onglet choisi reste visible dans la rangée qui défile, sans faire bouger la page */
+function showTab(){const b=$('#tabs'),x=$('#tabs [aria-selected=true]');if(!b||!x)return;const d=x.getBoundingClientRect(),c=b.getBoundingClientRect();if(d.left<c.left)b.scrollLeft+=d.left-c.left-8;else if(d.right>c.right)b.scrollLeft+=d.right-c.right+8}
+addEventListener('resize',showTab);
+function render(){const t=theme(),M=st.view==='mix';
+$('#cols').innerHTML=COLS.map(c=>`<button class="col" data-act="col" data-id="${c.id}" aria-pressed="${!M&&c.id===t.col}">${esc(c.name)}</button>`).join('')+`<button class="col mixb" data-act="mix" aria-pressed="${M}">🎲 Quiz mélangé</button>`;
+$('.seg').style.display=M?'none':'';
+$('#tabs').innerHTML=M?'':THEMES.filter(x=>x.col===t.col).map(x=>`<button class="tab" role="tab" data-act="tab" data-id="${x.id}" aria-selected="${x.id===t.id}">${esc(x.name)}</button>`).join('');
+showTab();
+document.querySelectorAll('.seg [data-act=mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
+prog();const el=$('#stage');
+if(M){el.className='stage';if(quiz&&quiz.mix){el.innerHTML='<div class="quiz" id="quiz"></div>';drawQuiz()}else el.innerHTML=mixHTML();return}
+if(st.mode!=='learn'){el.className='stage';el.innerHTML='<div class="quiz" id="quiz"></div>';if(!quiz||quiz.th!==st.th)newQuiz();drawQuiz();return}
+if(!t.w){el.className='stage';el.innerHTML=gramHTML();return}
+if(st.i>=t.w.length)st.i=0;
+el.className='stage learn';el.innerHTML=`<div class="left">${cardHTML(t)}</div><div class="side">${sideHTML(t)}</div>`}
+function flip(){st.flip=!st.flip;const c=$('#card');if(!c)return;c.classList.toggle('on',st.flip);const [f,b]=c.querySelectorAll('.face');if(!b)return;f.inert=st.flip;b.inert=!st.flip;const x=(st.flip?b:f).querySelector('[data-act=flip]');if(x)x.focus({preventScroll:true})}
+function go(id){if(!THEMES.some(t=>t.id===id))return;st.view='';st.th=id;st.i=0;st.flip=false;quiz=null;render();try{if(location.hash.slice(1)!==id)location.hash=id}catch(err){}}
+function step(d){const t=theme();if(!t.w)return;st.i=(st.i+d+t.w.length)%t.w.length;st.flip=false;render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,t=theme();
+if(a==='tab')go(b.dataset.id);
+else if(a==='col'){const f=THEMES.find(x=>x.col===b.dataset.id);if(f)go(f.id)}
+else if(a==='mode'){st.mode=b.dataset.m;quiz=null;st.flip=false;render();window.scrollTo({top:0})}
+else if(a==='flip')flip();
+else if(a==='prev')step(-1);
+else if(a==='next')step(1);
+else if(a==='pick'){st.i=+b.dataset.i;st.flip=false;render();if(innerWidth<900){const c=$('#card');if(c)c.scrollIntoView({block:'start'})}}
+else if(a==='know'){const k=key(t,t.w[st.i]);if(known.has(k))known.delete(k);else known.add(k);save();render()}
+else if(a==='say'||a==='slow')speak(b.dataset.t,a==='slow');
+else if(a==='opt')answer(+b.dataset.o);
+else if(a==='qnext'){quiz.n++;drawQuiz();const z=$('#quiz');if(z)z.scrollIntoView({block:'nearest'})}
+else if(a==='again'){if(quiz&&quiz.mix)mixStart();else{newQuiz();drawQuiz()}}
+else if(a==='mix')openMix();
+else if(a==='mixcol'){const id=b.dataset.id;
+if(id==='*'){const all=MCOLS.every(c=>mix.cols.includes(c));mix.cols=all?[]:MCOLS.slice();mix.th=all?[]:THEMES.filter(AVEC).map(x=>x.id)}
+else{const T=THEMES.filter(x=>x.col===id&&AVEC(x)).map(x=>x.id);if(mix.cols.includes(id)){mix.cols=mix.cols.filter(c=>c!==id);mix.th=mix.th.filter(x=>!T.includes(x))}else{mix.cols=[...mix.cols,id];mix.th=[...new Set([...mix.th,...T])]}}
+mixSave();render()}
+else if(a==='mixth'){const id=b.dataset.id;mix.th=mix.th.includes(id)?mix.th.filter(x=>x!==id):[...mix.th,id];mixSave();render()}
+else if(a==='mixall'||a==='mixnone'){const T=THEMES.filter(x=>x.col===b.dataset.c&&AVEC(x)).map(x=>x.id);mix.th=a==='mixall'?[...new Set([...mix.th,...T])]:mix.th.filter(x=>!T.includes(x));mixSave();render()}
+else if(a==='mixtype'){mix.type=b.dataset.t;mixSave();render()}
+else if(a==='mixnb'){mix.n=+b.dataset.n;mixSave();render()}
+else if(a==='mixgo')mixStart();
+else if(a==='mixset'){quiz=null;render();window.scrollTo({top:0})}
+else if(a==='mixstop'){const n=quiz.log.length;if(!n){quiz=null;render();return}quiz.qs=quiz.qs.slice(0,n);quiz.n=n;drawQuiz();window.scrollTo({top:0})}});
+/* le nombre de questions : la glissière et la case restent d'accord */
+document.addEventListener('input',e=>{const x=e.target;if(x.id!=='mixr'&&x.id!=='mixn')return;const v=Math.max(1,Math.min(+x.max,Math.round(+x.value||1)));mix.n=v;mixSave();
+const o=$(x.id==='mixr'?'#mixn':'#mixr');if(o)o.value=v;const g=$('#mixgo');if(g)g.textContent='Commencer : '+v+' question'+(v>1?'s':'')});
+document.addEventListener('change',e=>{if(e.target.id==='mixn')e.target.value=Math.max(1,Math.min(+e.target.max,mix.n))});
+document.addEventListener('keydown',e=>{if(st.mode!=='learn'||st.view==='mix'||e.altKey||e.ctrlKey||e.metaKey)return;if(e.target.closest&&e.target.closest('.tabs,select'))return;if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
+document.addEventListener('change',e=>{if(e.target.id!=='voice')return;try{localStorage.setItem(KV,e.target.value)}catch(err){}speak(CIBLE==='en'?'Hello! This is my English voice.':'Bonjour ! Voici ma voix française.')});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='melange'){if(st.view!=='mix')openMix()}else if(h!==st.th||st.view==='mix')go(h)});
+const h=location.hash.slice(1);if(THEMES.some(t=>t.id===h))st.th=h;if(h==='melange')st.view='mix';
+$('#pt').textContent=ALL;
+$('#novoice').innerHTML=CIBLE==='en'?"<b>Pas de voix anglaise ici.</b> Ce navigateur n'a que des voix d'une autre langue : il lirait « toilet » comme « toilette ». Ouvre la page dans <b>Edge</b> ou <b>Chrome</b>, qui ont des voix anglaises. Ou ajoute une voix anglaise à Windows : Paramètres → Heure et langue → Voix → Ajouter des voix → English (United Kingdom). Sur Android : Paramètres → Synthèse vocale → moteur Google → installer l'anglais.":"<b>Pas de voix française ici.</b> Ouvre la page dans <b>Edge</b> ou <b>Chrome</b>. Sur Android : Paramètres → Synthèse vocale → moteur Google → installer le français.";
+if(!canSpeak){document.body.classList.add('mute');$('#nosound').hidden=false}
+else{try{window.speechSynthesis.onvoiceschanged=loadVoices}catch(e){}loadVoices();setTimeout(()=>{vReady=true;fillVoices()},2500)}
+render();
+}
+</script>
+</body>
+</html>
